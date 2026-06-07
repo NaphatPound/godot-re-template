@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zombie Survival TPS — Feature To-Do</title>
+<style>
+  :root{
+    --bg:#0e0f12; --panel:#16181d; --panel-2:#1c1f26; --line:#2a2e37;
+    --txt:#e8e8ea; --muted:#9aa0a6; --blood:#e63946; --blood-dim:#c5283d;
+    --hi:#e63946; --med:#e0a032; --lo:#5b8def; --ok:#3fb950;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    background:radial-gradient(1200px 600px at 70% -10%, #1a0c0e 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color:var(--txt); line-height:1.5; padding:32px 18px 80px;
+  }
+  .wrap{max-width:920px; margin:0 auto}
+  header{margin-bottom:22px}
+  h1{
+    font-size:clamp(26px,4vw,40px); margin:0 0 6px;
+    letter-spacing:.5px; font-weight:800;
+  }
+  h1 .blip{color:var(--blood)}
+  .sub{color:var(--muted); font-size:15px; max-width:680px}
+  .sub b{color:#cdd1d6}
+
+  .bar-wrap{margin:18px 0 6px; background:var(--panel); border:1px solid var(--line);
+    border-radius:10px; height:16px; overflow:hidden}
+  .bar{height:100%; width:0%; background:linear-gradient(90deg,var(--blood-dim),var(--blood));
+    transition:width .35s ease}
+  .bar-label{display:flex; justify-content:space-between; font-size:13px; color:var(--muted)}
+
+  .filters{display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 8px}
+  .filters button{
+    background:var(--panel); color:var(--muted); border:1px solid var(--line);
+    padding:7px 14px; border-radius:20px; cursor:pointer; font-size:13px; font-weight:600;
+    transition:.15s;
+  }
+  .filters button:hover{color:var(--txt); border-color:#3a3f4a}
+  .filters button.active{background:var(--blood-dim); color:#fff; border-color:var(--blood)}
+
+  section{margin-top:26px}
+  .cat{display:flex; align-items:center; gap:10px; font-size:14px; font-weight:700;
+    text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); margin:0 0 12px}
+  .cat::after{content:""; flex:1; height:1px; background:var(--line)}
+  .cat .n{color:var(--blood); font-size:12px; letter-spacing:0}
+
+  .item{
+    display:grid; grid-template-columns:26px 1fr auto; gap:14px; align-items:start;
+    background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--line);
+    border-radius:10px; padding:14px 16px; margin-bottom:10px; transition:.18s;
+  }
+  .item:hover{background:var(--panel-2); transform:translateX(2px)}
+  .item[data-pri="high"]{border-left-color:var(--hi)}
+  .item[data-pri="med"]{border-left-color:var(--med)}
+  .item[data-pri="low"]{border-left-color:var(--lo)}
+
+  .item input{appearance:none; width:20px; height:20px; margin-top:2px; cursor:pointer;
+    border:2px solid #4a4f5a; border-radius:6px; background:transparent; transition:.15s; position:relative}
+  .item input:hover{border-color:var(--blood)}
+  .item input:checked{background:var(--ok); border-color:var(--ok)}
+  .item input:checked::after{content:"✓"; position:absolute; inset:0; color:#06210d;
+    font-size:14px; font-weight:900; display:flex; align-items:center; justify-content:center}
+
+  .body .title{font-weight:700; font-size:16px}
+  .body .desc{color:var(--muted); font-size:14px; margin-top:3px}
+  .body .touch{display:inline-block; margin-top:7px; font-size:12px; color:#7d828b;
+    background:#0c0d10; border:1px solid var(--line); border-radius:6px; padding:2px 8px;
+    font-family:ui-monospace,Consolas,monospace}
+  .item.done .body .title{text-decoration:line-through; color:var(--muted)}
+  .item.done{opacity:.55}
+
+  .tag{font-size:11px; font-weight:800; letter-spacing:.5px; text-transform:uppercase;
+    padding:4px 9px; border-radius:6px; white-space:nowrap}
+  .tag.high{background:rgba(230,57,70,.15); color:#ff7079; border:1px solid rgba(230,57,70,.4)}
+  .tag.med{background:rgba(224,160,50,.13); color:#f0bd63; border:1px solid rgba(224,160,50,.4)}
+  .tag.low{background:rgba(91,141,239,.13); color:#8fb0f5; border:1px solid rgba(91,141,239,.4)}
+
+  footer{margin-top:40px; color:#6c717a; font-size:13px; border-top:1px solid var(--line); padding-top:18px}
+  footer code{background:#0c0d10; padding:1px 6px; border-radius:5px; color:#9aa0a6}
+  .reset{background:none; border:1px solid var(--line); color:var(--muted); cursor:pointer;
+    padding:6px 12px; border-radius:8px; font-size:12px; margin-top:10px}
+  .reset:hover{color:var(--blood); border-color:var(--blood)}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Zombie Survival TPS <span class="blip">— Feature To-Do</span></h1>
+    <p class="sub">
+      Build status for the third-person zombie shooter. The original <b>core gameplay gaps</b> (combat,
+      enemies, animation, audio, UI) all shipped, and a full <b>2-stage City Campaign</b> — animated hero,
+      perception-AI zombies, CC0 cars &amp; props, burning wrecks, a mini-boss, and Forward+
+      shadows/reflections — is now in. The <b>Next Up</b> section is the remaining work;
+      <b>committing to git is the next action.</b>
+    </p>
+    <div class="bar-label"><span id="count">0 / 0 done</span><span id="pct">0%</span></div>
+    <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+    <div class="filters" id="filters">
+      <button data-f="all" class="active">All</button>
+      <button data-f="high">🔴 High</button>
+      <button data-f="med">🟡 Medium</button>
+      <button data-f="low">🔵 Low</button>
+      <button data-f="todo">Remaining</button>
+      <button data-f="done">Completed</button>
+    </div>
+  </header>
+
+  <main id="list"></main>
+
+  <footer>
+    Tip: open this file in any browser. Your checkboxes are stored locally via <code>localStorage</code> —
+    they persist between visits on this machine.
+    <br><button class="reset" id="reset">↺ Reset all checkboxes</button>
+  </footer>
+</div>
+
+<script>
+const DATA = [
+  { cat:"Core Combat Loop", items:[
+    { id:"enemy-death", pri:"high", title:"Enemy health & death by gunfire",
+      desc:"Right now shooting a zombie only flashes it red (on_hit) — it never dies. Give each zombie HP, subtract the weapon's damage on hit, and free it at 0. The Bloodstains, Score and quest 'hunt' systems already react when a 'dummy' disappears, so kills will count automatically.",
+      touch:"scripts/dummy.gd · scripts/player.gd" },
+    { id:"hit-feedback", pri:"high", title:"Hit feedback — hitmarker + damage numbers",
+      desc:"Flash an X hitmarker on the crosshair and pop floating damage numbers above the zombie so shots feel like they connect. Read the per-pellet 'shot' / 'hit_confirmed' signals the player already emits.",
+      touch:"new autoload + scripts/hud.gd" },
+    { id:"stagger", pri:"med", title:"Zombie stagger / knockback on hit",
+      desc:"A brief flinch and small push-back when a bullet lands, so gunfire visibly interrupts the shamble instead of zombies walking through it.",
+      touch:"scripts/dummy.gd" },
+    { id:"headshot-dmg", pri:"med", title:"Damage falloff & headshot multiplier",
+      desc:"Scale bullet damage with distance, and make head-height hits deal bonus/lethal damage. The Headshots autoload already detects hits above ~1.45m — feed that into the new enemy-health system.",
+      touch:"scripts/player.gd · scripts/systems/headshots.gd" },
+    { id:"melee", pri:"med", title:"Player melee / shove",
+      desc:"A close-range kick or shove (e.g. a melee key) to knock back zombies that get in your face when you're out of ammo or reloading.",
+      touch:"scripts/player.gd" },
+  ]},
+  { cat:"Enemies & AI", items:[
+    { id:"navmesh", pri:"med", title:"NavMesh pathfinding",
+      desc:"Zombies currently walk in a straight line toward you and snag on walls and props. A NavigationRegion3D + NavigationAgent3D would route them around obstacles for believable pursuit.",
+      touch:"scripts/dummy.gd · scenes/world.tscn" },
+    { id:"aggro", pri:"med", title:"Aggro / detection range",
+      desc:"Let zombies idle or wander until they see or hear you, instead of every zombie chasing from across the map. Wire detection to the existing NoiseMeter (shooting/sprinting draws them in).",
+      touch:"scripts/dummy.gd · scripts/systems/noise.gd" },
+    { id:"zombie-anim", pri:"low", title:"Zombie attack animation & lunge",
+      desc:"A visible claw/lunge motion (and a walk cycle) instead of a sliding capsule that flashes red. Pairs with giving zombies an actual rigged model.",
+      touch:"scenes/dummy.tscn · scripts/dummy.gd" },
+    { id:"boss", pri:"low", title:"Boss / mini-boss zombie",
+      desc:"A tough special enemy every few waves (large HP pool, telegraphed special attack) to give each wave a climax. Could extend the existing TANK variant.",
+      touch:"scripts/systems/variants.gd · scripts/systems/horde.gd" },
+  ]},
+  { cat:"Player Feel & Animation", items:[
+    { id:"locomotion", pri:"high", title:"Locomotion animations (idle / walk / run)",
+      desc:"The avatar only has the shooting pose and slides while moving (called out in player.gd). Merge Mixamo idle/walk/run clips and blend them by velocity so movement actually reads on the character.",
+      touch:"scripts/player.gd · animation/" },
+    { id:"reload-anim", pri:"med", title:"Reload & weapon animations",
+      desc:"Visible reload, weapon bob while walking, and lowering the gun when not aiming. The Ammo autoload already tracks reload timing to drive it.",
+      touch:"scripts/player.gd · scripts/gun.gd · scripts/systems/ammo.gd" },
+    { id:"dmg-vignette", pri:"low", title:"Damage screen feedback",
+      desc:"A red directional flash / vignette when a zombie claws you, so taking damage is felt without staring at the health bar. The Tension and Infection FX already layer screen vignettes you can reuse.",
+      touch:"scripts/ui/" },
+  ]},
+  { cat:"Audio", items:[
+    { id:"zombie-sfx", pri:"high", title:"Zombie & impact sound effects",
+      desc:"Groans/idle moans, an attack snarl, bullet-impact thuds, and a death sound. GunAudio shows the synthesized-audio pattern (procedural, no .wav assets needed) you can follow for these.",
+      touch:"scripts/systems/gun_audio.gd → new audio autoload" },
+    { id:"footsteps", pri:"low", title:"Footsteps & ambient bed",
+      desc:"Player footstep ticks tied to movement, a low wind/ambient loop, and a low-health heartbeat sting for tension.",
+      touch:"new autoload" },
+  ]},
+  { cat:"UI & Game Flow", items:[
+    { id:"main-menu", pri:"high", title:"Main menu / title screen",
+      desc:"The game boots straight into the level (run/main_scene = world.tscn). Add a start screen — New Game / Continue / Settings / Quit — and make it the project's main scene.",
+      touch:"new scenes/main_menu.tscn · project.godot" },
+    { id:"game-over", pri:"high", title:"Game Over screen",
+      desc:"SurvivalStats already emits a 'died' signal — catch it to show a Game Over overlay with Retry / Load / Quit and the final score (Score autoload).",
+      touch:"new autoload · scripts/systems/survival_stats.gd" },
+    { id:"settings", pri:"med", title:"Settings menu",
+      desc:"Mouse sensitivity, FOV, master/SFX/music volume sliders, and a fullscreen toggle — persisted to the existing save files.",
+      touch:"new scenes/UI + scripts/systems/save_system.gd" },
+    { id:"gamepad", pri:"low", title:"Gamepad / controller support",
+      desc:"Map move, look, aim, fire, reload and weapon-switch to controller inputs in the InputMap for couch play.",
+      touch:"project.godot (input map) · scripts/player.gd" },
+  ]},
+  { cat:"City Campaign — Shipped (2026-06-07)", items:[
+    { id:"cmp-2stage", pri:"high", title:"Two-stage City Campaign (city → boss arena)",
+      desc:"A focused campaign: fight through a compact foggy zombie city to the central intersection, then a contained boss-arena finale. Launched from the title screen (CITY CAMPAIGN button); the old sandbox is kept as TECH DEMO. Fully additive — the 17 headless tests stay green.",
+      touch:"scenes/campaign/* · scripts/campaign/*" },
+    { id:"cmp-player", pri:"high", title:"Animated campaign hero (player.fbx + locomotion)",
+      desc:"New player model driven by an AnimationTree — idle/walk/run/strafe/back blended by velocity, stance follows the equipped weapon (pistol vs rifle pack), spine still aims to the crosshair. Additive on player.gd so the Ch35 sandbox + tests are untouched.",
+      touch:"scripts/player.gd · scenes/campaign/player_campaign.tscn" },
+    { id:"cmp-zombies", pri:"high", title:"Animated zombies + perception AI",
+      desc:"Real Mixamo zombie models (zombie-001 via a bone-prefix remap) with idle/walk/run/attack/death. They wander their posts, HUNT on line-of-sight, wake on proximity when they can't see you, and INVESTIGATE gunshots they hear. A fixed field of 5, no respawn.",
+      touch:"scripts/campaign/anim_zombie.gd · combat_director.gd" },
+    { id:"cmp-boss", pri:"med", title:"Mini-boss with telegraphed attacks",
+      desc:"mini-boss.fbx + Creature clips: intro roar, approach, wind-up → swipe (dodgeable), periodic charge. Large HP, dies → victory overlay. Keeps the 'dummy' contract so bullets/blood work.",
+      touch:"scripts/campaign/mini_boss.gd" },
+    { id:"cmp-city", pri:"med", title:"Procedural city + CC0 cars, props & fire",
+      desc:"Code-built 4-road intersection with condo towers, a traffic jam of free CC0 car models (Quaternius), scattered street props (barrels/cones/dumpsters/debris), and burning wrecks with a code-generated fire+smoke particle VFX. Boundary walls keep you on the map.",
+      touch:"scripts/campaign/city_builder.gd · fire_vfx.gd · gen_fire_textures.gd" },
+    { id:"cmp-forwardplus", pri:"med", title:"Forward+ lighting — shadows, SSAO, SSR, glow",
+      desc:"Switched the renderer to Forward+ for real-time sun shadows, SSAO, screen-space reflections (the wet-road 'ray-traced' look) and glow. ~270 fps (min 124) on an RTX 5060 Ti. Trade-off: the web/HTML5 build is disabled.",
+      touch:"project.godot · scripts/campaign/campaign_fx.gd" },
+  ]},
+  { cat:"Next Up", items:[
+    { id:"commit", pri:"high", title:"Commit the campaign to git  ← NEXT ACTION",
+      desc:"Everything above (campaign code, CC0 car/prop GLBs, generated VFX textures, the Forward+ switch) is still UNCOMMITTED on main. Branch off main and commit with a clear message; the FBX/GLB/PNG binaries route through Git LFS (.gitattributes already covers *.fbx/*.png — add *.glb).",
+      touch:"git · .gitattributes" },
+    { id:"gfx-settings", pri:"med", title:"Graphics / FPS settings",
+      desc:"Now on Forward+: add settings toggles for vsync + FPS cap and quality switches for shadows / SSAO / SSR, so lower-end machines can scale down. Persist to the existing settings file.",
+      touch:"scripts/ui/settings_menu.gd · scripts/campaign/campaign_fx.gd" },
+    { id:"cmp-reload", pri:"med", title:"Wire the rifle reload animation",
+      desc:"The Slim Shooter pack ships a 'reloading' clip that isn't used yet. Drive it from the Ammo autoload's reload timing so reloads read on the campaign hero.",
+      touch:"scripts/player.gd · scripts/systems/ammo.gd" },
+    { id:"cmp-pickups", pri:"med", title:"Campaign pickups (ammo / health)",
+      desc:"Scatter a few ammo and health pickups along the city route and into the arena so the run has resource tension (ammo is currently just topped up at start).",
+      touch:"scripts/campaign/*" },
+    { id:"cars-variety", pri:"low", title:"Car colour variety + more vehicle/prop types",
+      desc:"Tint car bodies per-instance (the CC0 models are mostly white) and pull in more free types (bus, van, ambulance) for a richer jam.",
+      touch:"scripts/campaign/city_builder.gd" },
+    { id:"web-fallback", pri:"low", title:"Decide the web build",
+      desc:"Forward+ disabled the HTML5 export. Either keep the game desktop-only, or add a GL-Compatibility fallback path (no SSR/SSAO) for a browser version.",
+      touch:"project.godot · export_presets.cfg" },
+    { id:"more-stages", pri:"low", title:"More stages / level variety",
+      desc:"Additional districts (subway, rooftops, highway) or a second boss to extend the campaign beyond the two stages.",
+      touch:"scenes/campaign/*" },
+  ]},
+];
+
+const list = document.getElementById('list');
+const KEY = 'tps_todo_v1';
+let state = JSON.parse(localStorage.getItem(KEY) || '{}');
+let filter = 'all';
+
+function render(){
+  list.innerHTML = '';
+  DATA.forEach(group=>{
+    const sec = document.createElement('section');
+    const total = group.items.length;
+    const done = group.items.filter(i=>isDone(i.id)).length;
+    sec.innerHTML = `<div class="cat">${group.cat} <span class="n">${done}/${total}</span></div>`;
+    group.items.forEach(it=>{
+      const checked = isDone(it.id);
+      const el = document.createElement('label');
+      el.className = 'item' + (checked?' done':'');
+      el.dataset.pri = it.pri;
+      el.dataset.done = checked ? 'done':'todo';
+      const priName = it.pri==='high'?'High':it.pri==='med'?'Medium':'Low';
+      el.innerHTML = `
+        <input type="checkbox" ${checked?'checked':''} data-id="${it.id}">
+        <div class="body">
+          <div class="title">${it.title}</div>
+          <div class="desc">${it.desc}</div>
+          ${it.touch?`<span class="touch">⌖ ${it.touch}</span>`:''}
+        </div>
+        <span class="tag ${it.pri}">${priName}</span>`;
+      sec.appendChild(el);
+    });
+    list.appendChild(sec);
+  });
+  applyFilter();
+  updateBar();
+}
+
+// The original gaps + the whole City Campaign shipped, so they default to DONE. The "Next Up" ids are the
+// remaining work, so they default to TODO. A manual checkbox toggle is stored in `state` and overrides this
+// default; Reset clears state -> back to these defaults.
+const PENDING = new Set(["commit","gfx-settings","cmp-reload","cmp-pickups","cars-variety","web-fallback","more-stages"]);
+function isDone(id){ return (id in state) ? !!state[id] : !PENDING.has(id); }
+
+function updateBar(){
+  const all = DATA.flatMap(g=>g.items);
+  const done = all.filter(i=>isDone(i.id)).length;
+  const pct = Math.round(done/all.length*100);
+  document.getElementById('bar').style.width = pct+'%';
+  document.getElementById('pct').textContent = pct+'%';
+  document.getElementById('count').textContent = `${done} / ${all.length} done`;
+}
+
+function applyFilter(){
+  document.querySelectorAll('.item').forEach(el=>{
+    let show = true;
+    if(filter==='high'||filter==='med'||filter==='low') show = el.dataset.pri===filter;
+    else if(filter==='todo') show = el.dataset.done==='todo';
+    else if(filter==='done') show = el.dataset.done==='done';
+    el.classList.toggle('hidden', !show);
+  });
+  document.querySelectorAll('section').forEach(sec=>{
+    const any = [...sec.querySelectorAll('.item')].some(e=>!e.classList.contains('hidden'));
+    sec.classList.toggle('hidden', !any);
+  });
+}
+
+list.addEventListener('change', e=>{
+  if(e.target.matches('input[type=checkbox]')){
+    state[e.target.dataset.id] = e.target.checked;
+    localStorage.setItem(KEY, JSON.stringify(state));
+    render();
+  }
+});
+
+document.getElementById('filters').addEventListener('click', e=>{
+  if(e.target.tagName!=='BUTTON') return;
+  filter = e.target.dataset.f;
+  document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active', b===e.target));
+  applyFilter();
+});
+
+document.getElementById('reset').addEventListener('click', ()=>{
+  if(confirm('Clear all checked items?')){ state={}; localStorage.removeItem(KEY); render(); }
+});
+
+render();
+</script>
+</body>
+</html>

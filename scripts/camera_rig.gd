@@ -25,6 +25,7 @@ extends Node3D
 
 @export_group("Feel")
 @export var sensitivity := 0.0032
+@export var gamepad_look_speed := 2.5 ## right-stick look speed (rad/s at full deflection)
 @export var min_pitch := -1.15        ## look-down limit (rad); +pitch = look up
 @export var max_pitch := 1.15         ## look-up limit (rad)
 @export var aim_blend_speed := 9.0    ## hip<->aim transition speed
@@ -103,6 +104,12 @@ func _orientation() -> Basis:
 func _process(delta: float) -> void:
 	if _target == null:
 		return
+	# gamepad right-stick look (additive to the mouse path; zero when no pad is connected)
+	var gx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var gy := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	if absf(gx) > 0.15 or absf(gy) > 0.15:
+		_yaw -= gx * gamepad_look_speed * delta
+		_pitch = clampf(_pitch - gy * gamepad_look_speed * delta, min_pitch, max_pitch)
 	# blend hip <-> aim, ease the result
 	_aim_t = move_toward(_aim_t, 1.0 if _aiming else 0.0, aim_blend_speed * delta)
 	var t := smoothstep(0.0, 1.0, _aim_t)

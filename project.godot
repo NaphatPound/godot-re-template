@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Third-Person Shooter Template"
-run/main_scene="res://scenes/world.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -106,6 +106,18 @@ Hazards="*res://scripts/systems/hazards.gd"
 HazardHUD="*res://scripts/ui/hazard_hud.gd"
 AmmoBoxes="*res://scripts/systems/ammo_boxes.gd"
 AmmoBoxToast="*res://scripts/ui/ammo_box_toast.gd"
+BloodFX="*res://scripts/systems/blood_fx.gd"
+Tracers="*res://scripts/systems/tracers.gd"
+GunAudio="*res://scripts/systems/gun_audio.gd"
+GunHUD="*res://scripts/ui/gun_hud.gd"
+ZombieAudio="*res://scripts/systems/zombie_audio.gd"
+GameOver="*res://scripts/ui/game_over.gd"
+GameSettings="*res://scripts/ui/settings_menu.gd"
+Bosses="*res://scripts/systems/bosses.gd"
+DamageVignette="*res://scripts/ui/damage_vignette.gd"
+Ambience="*res://scripts/systems/ambience.gd"
+Gamepad="*res://scripts/systems/gamepad.gd"
+HudGate="*res://scripts/systems/hud_gate.gd"
 
 [display]
 
@@ -119,6 +131,6 @@ window/stretch/mode="canvas_items"
 
 [rendering]
 
-renderer/rendering_method="gl_compatibility"
+renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
