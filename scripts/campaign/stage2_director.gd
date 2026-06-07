@@ -6,6 +6,7 @@ extends Node3D
 const BOSS := "res://scenes/campaign/mini_boss.tscn"
 const WIN := preload("res://scripts/campaign/win_screen.gd")
 const HUD := preload("res://scripts/campaign/campaign_hud.gd")
+const NEXT_ACT := "res://scenes/campaign/stage3_subway.tscn"   # descend into the Underground act
 
 @onready var _player: Player = $Player
 @onready var _rig: CameraRig = $CameraRig
@@ -218,7 +219,10 @@ func _wall(size: Vector3, pos: Vector3) -> void:
 
 
 func _on_boss_defeated() -> void:
-	if _win and _win.has_method("show_win"):
+	# the mini-boss falls -> descend into the Underground act (subway). Deferred: signal fires in physics.
+	if ResourceLoader.exists(NEXT_ACT):
+		get_tree().change_scene_to_file.call_deferred(NEXT_ACT)
+	elif _win and _win.has_method("show_win"):
 		_win.show_win()
 
 

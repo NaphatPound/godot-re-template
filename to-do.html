@@ -242,6 +242,11 @@ const DATA = [
       desc:"A distinct boss intro roar and a night ambience bed (wind + distant fire crackle) over the existing synth zombie/gun audio.",
       touch:"scripts/systems/*audio*.gd" },
   ]},
+  { cat:"Underground Act (DLC) — Shipped", items:[
+    { id:"ug-act", pri:"high", title:"Underground act: Subway → Sewers → Mutant Brute",
+      desc:"DONE — 3 new screens chained after the mini-boss: a dark subway platform (stopped train, flickering lights, wet-floor SSR), a flooded sewer (water + sourced CC0 pipes), and a fire-lit cavern boss fight vs the MUTANT BRUTE — a new fully-animated CC0 monster (Quaternius Blue Demon, its own Idle/Walk/Run/Punch/Death) with charge + ground-pound. Reuses the campaign infra (AnimZombie, CombatDirector, pickups, FireVFX, Forward+). Concept renders + design doc in ./design.",
+      touch:"scripts/campaign/stage3_subway · stage4_sewer · stage5_brute · mutant_brute · campaign_stage · gbox" },
+  ]},
 ];
 
 const list = document.getElementById('list');

@@ -49,6 +49,19 @@ func setup_field(player: Node3D, container: Node, zombie_ps: PackedScene,
 		_spawn_at(pos, i)
 
 
+## Place a fixed field at explicit world positions (for the underground corridors / arenas).
+func setup_at(player: Node3D, container: Node, zombie_ps: PackedScene, positions: Array) -> void:
+	_player = player
+	_container = container
+	_zombie_ps = zombie_ps
+	if _zombie_ps == null or _player == null:
+		return
+	if _player.has_signal("fired") and not _player.fired.is_connected(_on_player_fired):
+		_player.fired.connect(_on_player_fired)
+	for i in positions.size():
+		_spawn_at(positions[i], i)
+
+
 func _spawn_at(pos: Vector3, i: int) -> void:
 	var z = _zombie_ps.instantiate()
 	if i % 2 == 1:                                          # alternate the two zombie models for variety
