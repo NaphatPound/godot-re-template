@@ -94,8 +94,8 @@
       Build status for the third-person zombie shooter. The original <b>core gameplay gaps</b> (combat,
       enemies, animation, audio, UI) all shipped, and a full <b>2-stage City Campaign</b> — animated hero,
       perception-AI zombies, CC0 cars &amp; props, burning wrecks, a mini-boss, and Forward+
-      shadows/reflections — is now in. The <b>Next Up</b> section is the remaining work;
-      <b>committing to git is the next action.</b>
+      shadows/reflections — is now in, <b>committed and pushed</b> to
+      github.com/NaphatPound/godot-re-template. The <b>Next Up</b> section is the remaining polish.
     </p>
     <div class="bar-label"><span id="count">0 / 0 done</span><span id="pct">0%</span></div>
     <div class="bar-wrap"><div class="bar" id="bar"></div></div>
@@ -205,13 +205,13 @@ const DATA = [
       touch:"project.godot · scripts/campaign/campaign_fx.gd" },
   ]},
   { cat:"Next Up", items:[
-    { id:"commit", pri:"high", title:"Commit the campaign to git  ← NEXT ACTION",
-      desc:"Everything above (campaign code, CC0 car/prop GLBs, generated VFX textures, the Forward+ switch) is still UNCOMMITTED on main. Branch off main and commit with a clear message; the FBX/GLB/PNG binaries route through Git LFS (.gitattributes already covers *.fbx/*.png — add *.glb).",
-      touch:"git · .gitattributes" },
+    { id:"commit", pri:"high", title:"Commit the campaign to git",
+      desc:"DONE — committed on main and pushed to github.com/NaphatPound/godot-re-template (full history + 984 MB via Git LFS). The small car/prop GLBs go as normal git blobs; *.fbx / *.png stay in LFS.",
+      touch:"git" },
     { id:"gfx-settings", pri:"med", title:"Graphics / FPS settings",
-      desc:"Now on Forward+: add settings toggles for vsync + FPS cap and quality switches for shadows / SSAO / SSR, so lower-end machines can scale down. Persist to the existing settings file.",
+      desc:"DONE — the settings menu (F4) now has VSync, Max-FPS (Unlimited / 60 / 120 / 144 / 240) and a 'High effects' toggle (SSR + SSAO; shadows stay on). Persisted to settings.json; CampaignFX honours the toggle when it builds each scene.",
       touch:"scripts/ui/settings_menu.gd · scripts/campaign/campaign_fx.gd" },
-    { id:"cmp-reload", pri:"med", title:"Wire the rifle reload animation",
+    { id:"cmp-reload", pri:"med", title:"Wire the rifle reload animation  ← NEXT ACTION",
       desc:"The Slim Shooter pack ships a 'reloading' clip that isn't used yet. Drive it from the Ammo autoload's reload timing so reloads read on the campaign hero.",
       touch:"scripts/player.gd · scripts/systems/ammo.gd" },
     { id:"cmp-pickups", pri:"med", title:"Campaign pickups (ammo / health)",
@@ -267,7 +267,7 @@ function render(){
 // The original gaps + the whole City Campaign shipped, so they default to DONE. The "Next Up" ids are the
 // remaining work, so they default to TODO. A manual checkbox toggle is stored in `state` and overrides this
 // default; Reset clears state -> back to these defaults.
-const PENDING = new Set(["commit","gfx-settings","cmp-reload","cmp-pickups","cars-variety","web-fallback","more-stages"]);
+const PENDING = new Set(["cmp-reload","cmp-pickups","cars-variety","web-fallback","more-stages"]);
 function isDone(id){ return (id in state) ? !!state[id] : !PENDING.has(id); }
 
 function updateBar(){

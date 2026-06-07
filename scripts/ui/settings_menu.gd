@@ -5,10 +5,14 @@ extends CanvasLayer
 ## it available on every scene (including the menu). Pauses the tree while open; restores the mouse mode.
 
 const SAVE_PATH := "user://settings.json"
+const FPS_OPTS := [0, 60, 120, 144, 240]      # 0 = unlimited
 
 var mouse_sensitivity := 0.0032
 var master_volume := 1.0
 var fullscreen := false
+var vsync := true
+var fps_cap := 0                              # Engine.max_fps (0 = uncapped)
+var effects_high := true                      # Forward+ SSR + SSAO on/off (shadows stay on)
 
 var _root: Control
 var _sens_label: Label
@@ -126,6 +130,31 @@ func _build() -> void:
 	fs.toggled.connect(_on_fullscreen)
 	box.add_child(fs)
 
+	var vs := CheckButton.new()
+	vs.text = "VSync"
+	vs.button_pressed = vsync
+	vs.toggled.connect(_on_vsync)
+	box.add_child(vs)
+
+	var fxq := CheckButton.new()
+	fxq.text = "High effects (reflections + AO)"
+	fxq.button_pressed = effects_high
+	fxq.toggled.connect(_on_effects)
+	box.add_child(fxq)
+
+	var fpsrow := HBoxContainer.new()
+	fpsrow.add_theme_constant_override("separation", 10)
+	var fpslbl := Label.new()
+	fpslbl.text = "Max FPS"
+	fpsrow.add_child(fpslbl)
+	var opt := OptionButton.new()
+	for c in FPS_OPTS:
+		opt.add_item("Unlimited" if c == 0 else str(c))
+	opt.selected = maxi(FPS_OPTS.find(fps_cap), 0)
+	opt.item_selected.connect(_on_fps_idx)
+	fpsrow.add_child(opt)
+	box.add_child(fpsrow)
+
 	box.add_child(_spacer(12))
 	var back := Button.new()
 	back.text = "BACK"
@@ -159,9 +188,24 @@ func _on_fullscreen(on: bool) -> void:
 	_apply_fullscreen(); _save()
 
 
+func _on_vsync(on: bool) -> void:
+	vsync = on
+	_apply_vsync(); _save()
+
+
+func _on_fps_idx(idx: int) -> void:
+	fps_cap = FPS_OPTS[clampi(idx, 0, FPS_OPTS.size() - 1)]
+	_apply_fps(); _save()
+
+
+func _on_effects(on: bool) -> void:
+	effects_high = on
+	_apply_effects(); _save()
+
+
 # --- apply ---
 func _apply_all() -> void:
-	_apply_sensitivity(); _apply_volume(); _apply_fullscreen()
+	_apply_sensitivity(); _apply_volume(); _apply_fullscreen(); _apply_vsync(); _apply_fps()
 
 
 func _apply_sensitivity() -> void:
@@ -180,13 +224,45 @@ func _apply_fullscreen() -> void:
 		DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
+func _apply_vsync() -> void:
+	DisplayServer.window_set_vsync_mode(
+		DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+
+
+func _apply_fps() -> void:
+	Engine.max_fps = fps_cap
+
+
+## Toggle the screen-space effects (SSR/SSAO) on the current scene's environment. Shadows stay on (cheap).
+## New scenes pick up `effects_high` at build time via CampaignFX.
+func _apply_effects() -> void:
+	var we := _find_env(get_tree().current_scene)
+	if we and we.environment:
+		var e := we.environment
+		if "ssr_enabled" in e: e.ssr_enabled = effects_high
+		if "ssao_enabled" in e: e.ssao_enabled = effects_high
+
+
+func _find_env(n: Node) -> WorldEnvironment:
+	if n == null:
+		return null
+	if n is WorldEnvironment:
+		return n
+	for c in n.get_children():
+		var r := _find_env(c)
+		if r:
+			return r
+	return null
+
+
 # --- persistence ---
 func _save() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		return
 	f.store_string(JSON.stringify({
-		"sensitivity": mouse_sensitivity, "volume": master_volume, "fullscreen": fullscreen}, "\t"))
+		"sensitivity": mouse_sensitivity, "volume": master_volume, "fullscreen": fullscreen,
+		"vsync": vsync, "fps_cap": fps_cap, "effects_high": effects_high}, "\t"))
 	f.close()
 
 
@@ -202,3 +278,6 @@ func _load() -> void:
 		mouse_sensitivity = clampf(float(d.get("sensitivity", mouse_sensitivity)), 0.001, 0.01)
 		master_volume = clampf(float(d.get("volume", master_volume)), 0.0, 1.0)
 		fullscreen = bool(d.get("fullscreen", fullscreen))
+		vsync = bool(d.get("vsync", vsync))
+		fps_cap = int(d.get("fps_cap", fps_cap))
+		effects_high = bool(d.get("effects_high", effects_high))
