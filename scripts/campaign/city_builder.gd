@@ -22,13 +22,17 @@ const CAR_SCENES := {
 	"suv": preload("res://model/cars/suv.glb"),
 	"pickup": preload("res://model/cars/pickup.glb"),
 	"broken": preload("res://model/cars/broken.glb"),
+	"police": preload("res://model/cars/police.glb"),
+	"sports": preload("res://model/cars/sports.glb"),
 }
-const CAR_ORDER := ["car", "suv", "car", "pickup", "suv", "broken"]
+const CAR_ORDER := ["car", "police", "suv", "sports", "car", "pickup", "suv", "broken"]
 const CAR_SIZE := {
 	"car": Vector3(1.7, 1.2, 3.4),
 	"suv": Vector3(2.1, 1.5, 4.2),
 	"pickup": Vector3(2.3, 1.85, 5.2),
 	"broken": Vector3(2.6, 1.8, 5.5),
+	"police": Vector3(2.0, 1.55, 4.4),
+	"sports": Vector3(2.0, 1.15, 4.2),
 }
 const MAX_FIRES := 8         # cap burning cars (each fire = particles + a light)
 

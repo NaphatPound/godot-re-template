@@ -95,7 +95,8 @@
       enemies, animation, audio, UI) all shipped, and a full <b>2-stage City Campaign</b> — animated hero,
       perception-AI zombies, CC0 cars &amp; props, burning wrecks, a mini-boss, and Forward+
       shadows/reflections — is now in, <b>committed and pushed</b> to
-      github.com/NaphatPound/godot-re-template. The <b>Next Up</b> section is the remaining polish.
+      github.com/NaphatPound/godot-re-template. All <b>Next Up</b> items are done; the
+      <b>Polish &amp; Ship</b> list holds fresh ideas — <b>difficulty selection is the next action.</b>
     </p>
     <div class="bar-label"><span id="count">0 / 0 done</span><span id="pct">0%</span></div>
     <div class="bar-wrap"><div class="bar" id="bar"></div></div>
@@ -211,21 +212,35 @@ const DATA = [
     { id:"gfx-settings", pri:"med", title:"Graphics / FPS settings",
       desc:"DONE — the settings menu (F4) now has VSync, Max-FPS (Unlimited / 60 / 120 / 144 / 240) and a 'High effects' toggle (SSR + SSAO; shadows stay on). Persisted to settings.json; CampaignFX honours the toggle when it builds each scene.",
       touch:"scripts/ui/settings_menu.gd · scripts/campaign/campaign_fx.gd" },
-    { id:"cmp-reload", pri:"med", title:"Wire the rifle reload animation  ← NEXT ACTION",
-      desc:"The Slim Shooter pack ships a 'reloading' clip that isn't used yet. Drive it from the Ammo autoload's reload timing so reloads read on the campaign hero.",
-      touch:"scripts/player.gd · scripts/systems/ammo.gd" },
+    { id:"cmp-reload", pri:"med", title:"Wire the rifle reload animation",
+      desc:"DONE — the Slim Shooter 'reloading' clip is merged and layered as a OneShot on the player's AnimationTree, fired by Ammo.reload_started (rifle stance).",
+      touch:"scripts/player.gd" },
     { id:"cmp-pickups", pri:"med", title:"Campaign pickups (ammo / health)",
-      desc:"Scatter a few ammo and health pickups along the city route and into the arena so the run has resource tension (ammo is currently just topped up at start).",
-      touch:"scripts/campaign/*" },
-    { id:"cars-variety", pri:"low", title:"Car colour variety + more vehicle/prop types",
-      desc:"Tint car bodies per-instance (the CC0 models are mostly white) and pull in more free types (bus, van, ambulance) for a richer jam.",
-      touch:"scripts/campaign/city_builder.gd" },
+      desc:"DONE — CampaignPickup (walk-over, spinning + glowing) scattered down the city road and in the arena; ammo refills the bag, health heals.",
+      touch:"scripts/campaign/campaign_pickup.gd" },
+    { id:"cars-variety", pri:"low", title:"More vehicle types",
+      desc:"DONE — added CC0 police + sports cars to the rotation (6 vehicle types incl. the wreck) for colour + shape variety. (Per-instance recolour skipped — the Quaternius models share a baked atlas.)",
+      touch:"scripts/campaign/city_builder.gd · model/cars/" },
     { id:"web-fallback", pri:"low", title:"Decide the web build",
-      desc:"Forward+ disabled the HTML5 export. Either keep the game desktop-only, or add a GL-Compatibility fallback path (no SSR/SSAO) for a browser version.",
-      touch:"project.godot · export_presets.cfg" },
-    { id:"more-stages", pri:"low", title:"More stages / level variety",
-      desc:"Additional districts (subway, rooftops, highway) or a second boss to extend the campaign beyond the two stages.",
-      touch:"scenes/campaign/*" },
+      desc:"DECIDED — desktop-only (Forward+). Documented in README; revert the renderer to GL Compatibility for a no-SSR web build if ever needed.",
+      touch:"README.md · project.godot" },
+    { id:"more-stages", pri:"low", title:"Level variety — time of day",
+      desc:"DONE — the city picks a random mood per run (overcast DAY / golden DUSK / moonlit NIGHT) with matching sky, fog and sun; at night the burning cars carry the scene.",
+      touch:"scripts/campaign/stage1_director.gd" },
+  ]},
+  { cat:"Polish & Ship (Next)", items:[
+    { id:"difficulty", pri:"med", title:"Difficulty selection (Easy / Normal / Hard)  ← NEXT ACTION",
+      desc:"A title-screen choice that scales the field size, zombie aggression and boss HP for a difficulty curve. Hook it to CombatDirector.field_count + MiniBoss.max_health.",
+      touch:"scripts/ui/main_menu.gd · scripts/campaign/combat_director.gd · mini_boss.gd" },
+    { id:"stage-intro", pri:"low", title:"Stage intro title cards",
+      desc:"A brief 'THE CITY' / 'THE INTERSECTION' fade-in as each stage loads, for game feel.",
+      touch:"scripts/campaign/*_director.gd" },
+    { id:"field-variants", pri:"low", title:"Special zombies in the field",
+      desc:"Mix a runner (faster) or a tank (tougher) into the 5, telegraphed by tint/size, for fight variety.",
+      touch:"scripts/campaign/anim_zombie.gd · combat_director.gd" },
+    { id:"cmp-audio", pri:"low", title:"Campaign audio polish",
+      desc:"A distinct boss intro roar and a night ambience bed (wind + distant fire crackle) over the existing synth zombie/gun audio.",
+      touch:"scripts/systems/*audio*.gd" },
   ]},
 ];
 
@@ -267,7 +282,7 @@ function render(){
 // The original gaps + the whole City Campaign shipped, so they default to DONE. The "Next Up" ids are the
 // remaining work, so they default to TODO. A manual checkbox toggle is stored in `state` and overrides this
 // default; Reset clears state -> back to these defaults.
-const PENDING = new Set(["cmp-reload","cmp-pickups","cars-variety","web-fallback","more-stages"]);
+const PENDING = new Set(["difficulty","stage-intro","field-variants","cmp-audio"]);
 function isDone(id){ return (id in state) ? !!state[id] : !PENDING.has(id); }
 
 function updateBar(){

@@ -72,6 +72,7 @@ const RIFLE_LOCO := {
 	"r_strafe_xn": "res://animation/Slim Shooter Pack/strafe.fbx",                            # dX-
 }
 const RIFLE_FIRE := "res://animation/Slim Shooter Pack/firing rifle.fbx"
+const RIFLE_RELOAD := "res://animation/Slim Shooter Pack/reloading.fbx"
 
 signal fired                               # for the HUD crosshair kick
 signal hit_confirmed(point: Vector3, hostile: bool)
@@ -150,6 +151,16 @@ func _ready() -> void:
 	_build_aim_modifier()
 	if _cam_rig:
 		_cam_rig.set_target(self)
+	if enable_locomotion:
+		var ammo := get_node_or_null("/root/Ammo")
+		if ammo and ammo.has_signal("reload_started") and not ammo.reload_started.is_connected(_on_reload):
+			ammo.reload_started.connect(_on_reload)
+
+
+## Play the rifle reload animation (one-shot over locomotion) when the Ammo system starts a reload.
+func _on_reload() -> void:
+	if _loco_tree and weapon_index != 0:
+		_loco_tree.set("parameters/ReloadShot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
 func _build_model() -> void:
@@ -223,6 +234,7 @@ func _merge_loco_clips() -> void:
 	for n in RIFLE_LOCO:
 		MixamoRetarget.merge_clip(_anim, RIFLE_LOCO[n], n, true, "mixamorig_", true)
 	MixamoRetarget.merge_clip(_anim, RIFLE_FIRE, "r_fire", false, "mixamorig_", true)
+	MixamoRetarget.merge_clip(_anim, RIFLE_RELOAD, "r_reload", false, "mixamorig_", true)
 
 
 ## Build the locomotion AnimationTree: two BlendSpace2D stance fields (pistol/rifle) crossfaded by a
@@ -254,7 +266,16 @@ func _build_locomotion() -> void:
 	bt.add_node("Shot", shot)
 	bt.connect_node("Shot", 0, "StanceBlend")         # OneShot "in"
 	bt.connect_node("Shot", 1, "Fire")                # OneShot "shot"
-	bt.connect_node("output", 0, "Shot")
+	var reload := AnimationNodeAnimation.new()
+	reload.animation = "r_reload"
+	bt.add_node("Reload", reload)
+	var reload_shot := AnimationNodeOneShot.new()
+	reload_shot.fadein_time = 0.2
+	reload_shot.fadeout_time = 0.3
+	bt.add_node("ReloadShot", reload_shot)
+	bt.connect_node("ReloadShot", 0, "Shot")          # reload layers over the fire + locomotion stack
+	bt.connect_node("ReloadShot", 1, "Reload")
+	bt.connect_node("output", 0, "ReloadShot")
 
 	_loco_tree = AnimationTree.new()
 	_loco_tree.name = "LocoTree"

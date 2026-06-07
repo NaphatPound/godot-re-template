@@ -69,8 +69,12 @@ python serve.py
   ray a damage payload.
 
 ## Tech notes
-- Godot **4.6.2**, renderer **GL Compatibility** (required for WebGL2 — Forward+ can't run in a browser),
-  physics **Jolt**.
-- Web export is the **non-threaded** variant, so it runs behind a plain static server (no COOP/COEP headers).
+- Godot **4.6.2**, physics **Jolt**. The **City Campaign uses the Forward+ renderer**
+  (`project.godot` → `renderer/rendering_method=forward_plus`) for real-time shadows + SSAO + screen-space
+  reflections, so the game is now **desktop-only** (Forward+ can't run in WebGL2). **Web build decision:
+  desktop-only.** To make a browser version instead, set the renderer back to **GL Compatibility** (you
+  lose SSR/SSAO); shadows still work there.
+- Web export (if you revert to GL Compatibility) is the **non-threaded** variant, served behind a plain
+  static server (no COOP/COEP headers).
 - The Mixamo FBX embed large lossless textures; they're re-imported VRAM-compressed and size-capped so the web
   PCK is ~11 MB (see logs.md §Build).

@@ -41,6 +41,17 @@ func _ready() -> void:
 	_boss.boss_defeated.connect(_on_boss_defeated)
 	_boss.health_changed.connect(_on_boss_health)
 	_set_objective("Kill the mini-boss")
+	# a health + ammo cache near the entrance
+	_spawn_pickup(Vector3(2.6, 0, 11), CampaignPickup.Kind.HEALTH, 45)
+	_spawn_pickup(Vector3(-2.6, 0, 11), CampaignPickup.Kind.AMMO, 90)
+
+
+func _spawn_pickup(pos: Vector3, kind: int, amt: int) -> void:
+	var p := CampaignPickup.new()
+	p.kind = kind
+	p.amount = amt
+	p.position = pos
+	add_child(p)
 
 
 func _build_environment() -> void:
