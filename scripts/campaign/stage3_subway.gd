@@ -26,17 +26,17 @@ func _setup() -> void:
 	GBox.solid(self, Vector3(0.6, 5, L), Vector3(-W * 0.5, 2.4, midz), wall_m)    # left wall
 	GBox.solid(self, Vector3(W, 5, 0.6), Vector3(0, 2.4, 0), wall_m)             # start cap
 	GBox.solid(self, Vector3(W, 5, 0.6), Vector3(0, 2.4, L), wall_m)             # end cap
-	# stopped train along the left side
-	GBox.solid(self, Vector3(3.0, 3.0, 26.0), Vector3(-2.6, 1.5, midz), train_m)
+	# stopped train along the left wall (clear of the central walking lane)
+	GBox.solid(self, Vector3(3.0, 3.0, 26.0), Vector3(-3.2, 1.5, midz), train_m)
 	var win := GBox.mat(Color(0.10, 0.12, 0.15), 0.3)
 	win.emission_enabled = true
 	win.emission = Color(0.25, 0.3, 0.38)
 	win.emission_energy_multiplier = 0.7
-	GBox.visual(self, Vector3(0.1, 0.7, 24.0), Vector3(-1.05, 1.9, midz), win)
-	# pillars + flickering ceiling lights down the platform
+	GBox.visual(self, Vector3(0.1, 0.7, 24.0), Vector3(-1.65, 1.9, midz), win)
+	# pillars (against the RIGHT wall, out of the walking lane) + flickering ceiling lights
 	var z := 6.0
 	while z < L - 3.0:
-		GBox.solid(self, Vector3(0.7, 4.4, 0.7), Vector3(2.8, 2.2, z), pil_m)
+		GBox.solid(self, Vector3(0.7, 4.4, 0.7), Vector3(3.4, 2.2, z), pil_m)
 		var fl := FlickerLight.new()
 		fl.position = Vector3(0.5, 4.0, z)
 		fl.base_energy = 2.4
@@ -45,14 +45,14 @@ func _setup() -> void:
 		fl.seedp = z
 		add_child(fl)
 		z += 8.0
-	# turnstiles at the entrance
-	for tx: float in [-1.5, 0.5, 2.5]:
-		GBox.solid(self, Vector3(0.5, 1.0, 0.5), Vector3(tx, 0.5, 3.5), pil_m)
+	# turnstiles behind the spawn (against the right side, not blocking the lane)
+	for tx: float in [2.6, 3.4]:
+		GBox.solid(self, Vector3(0.5, 1.0, 0.5), Vector3(tx, 0.5, 3.0), pil_m)
 
-	place_player(Vector3(2.5, 0.1, 5.5), PI)                  # face down the platform (+Z)
-	spawn_field([Vector3(2.0, 0, 15), Vector3(0.5, 0, 21), Vector3(3.0, 0, 27),
-		Vector3(1.0, 0, 33), Vector3(2.2, 0, 38)])
-	spawn_pickup(Vector3(0.0, 0, 17), CampaignPickup.Kind.AMMO, 60)
-	spawn_pickup(Vector3(3.2, 0, 30), CampaignPickup.Kind.HEALTH, 40)
-	make_exit(Vector3(1.5, 1.2, L - 2.5), Vector3(7, 4, 3), NEXT)
+	place_player(Vector3(0.0, 0.1, 5.5), PI)                  # centre lane, facing down the platform (+Z)
+	spawn_field([Vector3(1.0, 0, 15), Vector3(-1.0, 0, 21), Vector3(1.2, 0, 27),
+		Vector3(-0.8, 0, 33), Vector3(0.5, 0, 38)])
+	spawn_pickup(Vector3(-1.2, 0, 17), CampaignPickup.Kind.AMMO, 60)
+	spawn_pickup(Vector3(1.4, 0, 30), CampaignPickup.Kind.HEALTH, 40)
+	make_exit(Vector3(0.0, 1.2, L - 2.5), Vector3(7, 4, 3), NEXT)
 	set_objective("Subway — reach the tunnel at the far end")
